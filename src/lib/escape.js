@@ -15,7 +15,7 @@ export function isSafeHttpUrl(url) {
   if (!url) {
     return false;
   }
-  if (url.startsWith('/')) {
+  if (url.startsWith('/') && !url.startsWith('//')) {
     return true;
   }
   try {

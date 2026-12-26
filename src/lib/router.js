@@ -75,8 +75,12 @@ export function observeReveals(root) {
         }
       });
     },
-    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    { threshold: 0, rootMargin: '80px 0px 80px 0px' }
   );
 
   els.forEach((el) => observer.observe(el));
+
+  window.setTimeout(() => {
+    els.forEach((el) => el.classList.add('is-visible'));
+  }, 900);
 }

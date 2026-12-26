@@ -7,25 +7,27 @@ const TRACKS = new Set(['Web App / MVP', 'Backend / Fix', 'AI / Agentic Workflow
 const TIMELINES = new Set(['Urgent / 1–2 Weeks', '1–2 Months', 'Flexible']);
 const BUDGETS = new Set(['Discuss Scope', 'Under ₹25k / $300', '₹25k–₹75k / $300–$900', '₹75k+ / $900+']);
 
-function asTrimmed(value, maxLen) {
-  return typeof value === 'string' ? value.trim().slice(0, maxLen) : '';
+function asTrimmed(value, maxLen, singleLine = false) {
+  if (typeof value !== 'string') return '';
+  const cleaned = singleLine ? value.replace(/[\r\n]+/g, ' ') : value;
+  return cleaned.trim().slice(0, maxLen);
 }
 
 function validate(raw) {
   const payload = raw && typeof raw === 'object' ? raw : {};
   const intent = payload.intent === 'hiring' ? 'hiring' : 'project';
   const errors = {};
-  const name = asTrimmed(payload.name, 100);
-  const email = asTrimmed(payload.email, 160);
+  const name = asTrimmed(payload.name, 100, true);
+  const email = asTrimmed(payload.email, 160, true);
   const message = asTrimmed(payload.message, 2000);
 
   if (name.length < 2) errors.name = 'Please enter your name.';
   if (!EMAIL_PATTERN.test(email)) errors.email = 'Please enter a valid email address.';
 
   if (intent === 'hiring') {
-    const company = asTrimmed(payload.company, 120);
-    const roleType = asTrimmed(payload.roleType, 40);
-    const jobLink = asTrimmed(payload.jobLink, 300);
+    const company = asTrimmed(payload.company, 120, true);
+    const roleType = asTrimmed(payload.roleType, 40, true);
+    const jobLink = asTrimmed(payload.jobLink, 300, true);
     if (company.length < 2) errors.company = 'Company name is required.';
     if (!ROLE_TYPES.has(roleType)) errors.roleType = 'Invalid role type.';
     if (jobLink && !/^https?:\/\/\S+$/i.test(jobLink)) errors.jobLink = 'Job link must use http:// or https://.';
@@ -33,10 +35,10 @@ function validate(raw) {
     return { valid: Object.keys(errors).length === 0, errors, data: { intent, name, company, email, roleType, jobLink, message } };
   }
 
-  const organization = asTrimmed(payload.organization, 120);
-  const track = asTrimmed(payload.track, 60);
-  const timeline = asTrimmed(payload.timeline, 40);
-  const budget = asTrimmed(payload.budget, 40) || 'Discuss Scope';
+  const organization = asTrimmed(payload.organization, 120, true);
+  const track = asTrimmed(payload.track, 60, true);
+  const timeline = asTrimmed(payload.timeline, 40, true);
+  const budget = asTrimmed(payload.budget, 40, true) || 'Discuss Scope';
   if (organization.length < 2) errors.organization = 'Organization name is required.';
   if (!TRACKS.has(track)) errors.track = 'Invalid solution track.';
   if (!TIMELINES.has(timeline)) errors.timeline = 'Invalid timeline.';

@@ -2,6 +2,7 @@ import { getProjectBySlug, PROJECTS } from '../data/projects.js';
 import { escapeAttr, escapeHtml, isSafeHttpUrl } from '../lib/escape.js';
 import { icons } from '../components/icons.js';
 import { renderArchitectureDiagram } from '../components/diagrams.js';
+import { renderProjectPreview } from '../components/previews.js';
 import { renderBadge, renderCodeBlock, renderTags } from '../components/ui.js';
 
 export function renderCaseStudyPage(slug) {
@@ -9,11 +10,11 @@ export function renderCaseStudyPage(slug) {
   if (!project) {
     return `
       <section class="page-header">
-        <div class="container">
+        <div class="container measure">
           <div class="page-eyebrow">404</div>
           <h1 class="page-title">Case study not found</h1>
-          <p class="page-lead">No project matched the route <code>/work/${escapeHtml(slug)}</code>.</p>
-          <div style="margin-top:24px;">
+          <p class="page-lead">No project matched <code>/work/${escapeHtml(slug)}</code>.</p>
+          <div style="margin-top:28px;">
             <a class="btn btn-secondary" href="/work" data-link>${icons.arrowLeft} Back to Work</a>
           </div>
         </div>
@@ -24,34 +25,37 @@ export function renderCaseStudyPage(slug) {
   const idx = PROJECTS.findIndex((p) => p.slug === project.slug);
   const prevProject = idx > 0 ? PROJECTS[idx - 1] : null;
   const nextProject = idx < PROJECTS.length - 1 ? PROJECTS[idx + 1] : null;
-
   const liveUrl = project.liveUrl || project.demoUrl || '';
+
   const extButtons = [
     isSafeHttpUrl(liveUrl)
       ? `<a class="btn btn-primary btn-sm" href="${escapeAttr(liveUrl)}" target="_blank" rel="noopener noreferrer">Open Live App ${icons.arrowUpRight}</a>`
       : '',
     isSafeHttpUrl(project.repoUrl)
-      ? `<a class="btn btn-secondary btn-sm" href="${escapeAttr(project.repoUrl)}" target="_blank" rel="noopener noreferrer">View Repository ${icons.arrowUpRight}</a>`
+      ? `<a class="btn btn-secondary btn-sm" href="${escapeAttr(project.repoUrl)}" target="_blank" rel="noopener noreferrer">View GitHub ${icons.arrowUpRight}</a>`
       : ''
   ].filter(Boolean).join('');
 
   return `
-    <article class="container">
+    <article class="container measure">
       <header class="case-hero">
         <nav class="breadcrumb" aria-label="Breadcrumb">
           <a href="/work" data-link>Work</a>
           <span aria-hidden="true">/</span>
           <span>${escapeHtml(project.title)}</span>
         </nav>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
           ${renderBadge(project.lifecycle, project.lifecycleTone)}
-          <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(project.category)}</span>
+          <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(project.category)}</span>
         </div>
         <h1 class="page-title">${escapeHtml(project.title)}</h1>
         <p class="page-lead">${escapeHtml(project.subtitle)}</p>
         ${renderTags(project.stack)}
-        ${extButtons ? `<div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">${extButtons}</div>` : ''}
-        <div class="notice notice-accent" style="margin-top:20px;">
+        ${extButtons ? `<div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">${extButtons}</div>` : ''}
+        <div class="case-visual-hero">
+          ${renderProjectPreview(project.slug, { large: true })}
+        </div>
+        <div class="notice notice-accent" style="margin-top:22px;">
           <span style="flex-shrink:0;margin-top:2px;">${icons.info}</span>
           <span>${escapeHtml(project.statusNote)}</span>
         </div>
@@ -69,16 +73,16 @@ export function renderCaseStudyPage(slug) {
             <div class="meta-val">${escapeHtml(project.lifecycle)}</div>
           </div>
           <div>
-            <div class="meta-label">Primary Takeaway</div>
+            <div class="meta-label">Core Stack</div>
             <div class="meta-val">${escapeHtml(project.cardTags.slice(0, 2).join(' · '))}</div>
           </div>
         </div>
       </header>
 
       <section class="case-section">
-        <h2>Problem &amp; Business Context</h2>
+        <h2>Overview &amp; Context</h2>
         <p class="case-prose">${escapeHtml(project.problem)}</p>
-        <p class="case-prose" style="margin-top:12px;">${escapeHtml(project.businessContext)}</p>
+        <p class="case-prose" style="margin-top:14px;">${escapeHtml(project.businessContext)}</p>
       </section>
 
       <section class="case-section">
@@ -87,47 +91,69 @@ export function renderCaseStudyPage(slug) {
       </section>
 
       <section class="case-section">
-        <h2>Data Model &amp; API Surface</h2>
-        <div class="grid-2" style="align-items:start;">
-          ${renderCodeBlock('Schema / Payload Snapshot', project.dataModel)}
-          <div class="card" style="padding:0;overflow:hidden;">
-            <table class="api-table">
-              <thead>
-                <tr>
-                  <th>Method</th>
-                  <th>Route / Asset</th>
-                  <th>Purpose</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${project.apiSurface.map((ep) => `
-                  <tr>
-                    <td><span class="method-badge method-${escapeAttr(ep.method)}">${escapeHtml(ep.method)}</span></td>
-                    <td class="mono" style="font-size:0.76rem;color:var(--text-primary);">${escapeHtml(ep.path)}</td>
-                    <td style="font-size:0.82rem;color:var(--text-secondary);">${escapeHtml(ep.desc)}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        <h2>Deep Technical Notes</h2>
+        <div class="accordion-stack">
+          <details class="accordion-item" open>
+            <summary class="accordion-trigger">
+              <span>Data Model &amp; Schema Snapshot</span>
+              <span aria-hidden="true">${icons.chevronDown}</span>
+            </summary>
+            <div class="accordion-panel">
+              ${renderCodeBlock('Schema / Payload Snapshot', project.dataModel)}
+            </div>
+          </details>
 
-      <section class="case-section">
-        <h2>Trade-offs &amp; Debugging Wins</h2>
-        <div class="grid-2">
-          <div>
-            <div class="mono" style="font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Engineering Trade-offs</div>
-            <ul class="case-list">
-              ${project.tradeoffs.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-            </ul>
-          </div>
-          <div>
-            <div class="mono" style="font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Debugging Wins</div>
-            <ul class="case-list">
-              ${project.debuggingWins.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-            </ul>
-          </div>
+          <details class="accordion-item">
+            <summary class="accordion-trigger">
+              <span>API Surface &amp; Routes (${project.apiSurface.length})</span>
+              <span aria-hidden="true">${icons.chevronDown}</span>
+            </summary>
+            <div class="accordion-panel" style="padding:0;">
+              <div class="table-scroll">
+                <table class="api-table">
+                  <thead>
+                    <tr>
+                      <th>Method</th>
+                      <th>Route / Asset</th>
+                      <th>Purpose</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${project.apiSurface.map((ep) => `
+                      <tr>
+                        <td><span class="method-badge method-${escapeAttr(ep.method)}">${escapeHtml(ep.method)}</span></td>
+                        <td class="mono" style="font-size:0.8rem;color:var(--text-primary);">${escapeHtml(ep.path)}</td>
+                        <td style="font-size:0.9rem;color:var(--text-secondary);">${escapeHtml(ep.desc)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <details class="accordion-item">
+            <summary class="accordion-trigger">
+              <span>Trade-offs &amp; Debugging Wins</span>
+              <span aria-hidden="true">${icons.chevronDown}</span>
+            </summary>
+            <div class="accordion-panel">
+              <div class="grid-2">
+                <div>
+                  <div class="meta-label" style="color:var(--accent);margin-bottom:10px;">Engineering Trade-offs</div>
+                  <ul class="case-list">
+                    ${project.tradeoffs.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+                  </ul>
+                </div>
+                <div>
+                  <div class="meta-label" style="color:var(--accent);margin-bottom:10px;">Debugging Wins</div>
+                  <ul class="case-list">
+                    ${project.debuggingWins.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 

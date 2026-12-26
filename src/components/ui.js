@@ -1,5 +1,6 @@
 import { escapeAttr, escapeHtml, isSafeHttpUrl } from '../lib/escape.js';
 import { icons } from './icons.js';
+import { renderProjectPreview } from './previews.js';
 
 export function renderBadge(label, tone = 'completed') {
   return `<span class="badge badge-${escapeAttr(tone)}"><span class="badge-dot" aria-hidden="true"></span>${escapeHtml(label)}</span>`;
@@ -54,50 +55,52 @@ export function renderCodeBlock(title, content, { isJson = false, copyId = '' } 
   `;
 }
 
-export function renderProjectCard(project) {
-  const liveUrl = project.liveUrl || project.demoUrl || '';
-  const caseUrl = project.caseStudyUrl || `/work/${project.slug}`;
-  const opensLiveFirst = project.cardPrimaryTarget === 'live' && isSafeHttpUrl(liveUrl);
-
-  const primaryHref = opensLiveFirst ? liveUrl : caseUrl;
-  const primaryAttrs = opensLiveFirst
-    ? `href="${escapeAttr(primaryHref)}" target="_blank" rel="noopener noreferrer" class="card-primary-link is-external"`
-    : `href="${escapeAttr(primaryHref)}" data-link class="card-primary-link is-internal"`;
-  const titleArrow = opensLiveFirst
+export function renderBentoCard(card, spanClass = 'bento-half') {
+  const isExternal = card.primaryExternal && isSafeHttpUrl(card.primaryHref);
+  const primaryAttrs = isExternal
+    ? `href="${escapeAttr(card.primaryHref)}" target="_blank" rel="noopener noreferrer" class="card-primary-link"`
+    : `href="${escapeAttr(card.primaryHref)}" data-link class="card-primary-link"`;
+  const arrowHtml = isExternal
     ? `<span class="card-arrow card-arrow-ext" aria-hidden="true">${icons.arrowUpRight}</span>`
     : `<span class="card-arrow card-arrow-int" aria-hidden="true">${icons.arrowRight}</span>`;
 
-  const footerPrimaryHint = opensLiveFirst
-    ? `<span class="inline-link card-affordance" aria-hidden="true">Open live app <span class="card-arrow card-arrow-ext">${icons.arrowUpRight}</span></span>`
-    : `<span class="inline-link card-affordance" aria-hidden="true">Case study <span class="card-arrow card-arrow-int">${icons.arrowRight}</span></span>`;
-
-  const secondaryLinks = [];
-  if (opensLiveFirst) {
-    secondaryLinks.push(`<a class="ext-link card-secondary-link" href="${escapeAttr(caseUrl)}" data-link>Case study ${icons.arrowRight}</a>`);
-  } else if (isSafeHttpUrl(liveUrl)) {
-    secondaryLinks.push(`<a class="ext-link card-secondary-link" href="${escapeAttr(liveUrl)}" target="_blank" rel="noopener noreferrer">Live App ${icons.arrowUpRight}</a>`);
-  }
-  if (isSafeHttpUrl(project.repoUrl)) {
-    secondaryLinks.push(`<a class="ext-link card-secondary-link" href="${escapeAttr(project.repoUrl)}" target="_blank" rel="noopener noreferrer">GitHub ${icons.arrowUpRight}</a>`);
-  }
+  const secondaryPill = card.secondaryLabel && isSafeHttpUrl(card.secondaryHref)
+    ? card.secondaryExternal
+      ? `<a class="card-secondary-pill" href="${escapeAttr(card.secondaryHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(card.secondaryLabel)} ${icons.arrowUpRight}</a>`
+      : `<a class="card-secondary-pill" href="${escapeAttr(card.secondaryHref)}" data-link>${escapeHtml(card.secondaryLabel)}</a>`
+    : '';
 
   return `
-    <article class="card card-interactive project-card project-card-clickable reveal">
-      <div>
-        <div class="project-card-top">
-          ${renderBadge(project.lifecycle, project.lifecycleTone)}
-          <span class="project-role">${escapeHtml(project.role)}</span>
-        </div>
-        <h3 class="project-title">
-          <a ${primaryAttrs}><span>${escapeHtml(project.title)}</span>${titleArrow}</a>
-        </h3>
-        <p class="project-takeaway">${escapeHtml(project.takeaway)}</p>
-        ${renderTags(project.cardTags.slice(0, 4))}
+    <article class="bento-card ${spanClass} reveal" data-spotlight-card>
+      <div class="bento-visual">
+        ${renderProjectPreview(card.previewKey)}
       </div>
-      <div class="project-card-footer">
-        ${footerPrimaryHint}
-        ${secondaryLinks.length ? `<div class="project-ext-links">${secondaryLinks.join('')}</div>` : ''}
+      <div class="bento-body">
+        <div class="bento-meta-row">
+          <h3 class="bento-title">
+            <a ${primaryAttrs}><span>${escapeHtml(card.title)}</span>${arrowHtml}</a>
+          </h3>
+          ${renderBadge(card.badge, card.badgeTone)}
+        </div>
+        <p class="bento-desc">${escapeHtml(card.shortLine)}</p>
+        <div class="bento-footer">
+          <div class="bento-tags">
+            ${card.tags.slice(0, 3).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+          </div>
+          ${secondaryPill}
+        </div>
       </div>
     </article>
   `;
+}
+
+export function bindSpotlightCards(root) {
+  if (!window.matchMedia('(hover: hover)').matches) return;
+  root.querySelectorAll('[data-spotlight-card]').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+  });
 }

@@ -22,19 +22,27 @@ function buildItems() {
     href: p.caseStudyUrl || `/work/${p.slug}`
   }));
 
+  const getHost = (url) => {
+    try {
+      return new URL(url).host;
+    } catch {
+      return url;
+    }
+  };
+
   const liveItems = [
     ...PROJECTS.filter((p) => isSafeHttpUrl(p.liveUrl || p.demoUrl)).map((p) => ({
       group: 'Live Deployments',
       id: `live-${p.slug}`,
       title: `${p.title} (Live)`,
-      sub: new URL(p.liveUrl || p.demoUrl).host,
+      sub: getHost(p.liveUrl || p.demoUrl),
       external: p.liveUrl || p.demoUrl
     })),
     ...ADDITIONAL_BUILDS.filter((b) => isSafeHttpUrl(b.liveUrl)).map((b) => ({
       group: 'Live Deployments',
       id: `live-add-${b.title.toLowerCase()}`,
       title: `${b.title} (Live)`,
-      sub: new URL(b.liveUrl).host,
+      sub: getHost(b.liveUrl),
       external: b.liveUrl
     })),
     ...ADDITIONAL_BUILDS.filter((b) => isSafeHttpUrl(b.repoUrl)).map((b) => ({

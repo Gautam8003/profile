@@ -7,6 +7,7 @@ import './styles/print.css';
 import { SITE } from './config/site.js';
 import { getProjectBySlug } from './data/projects.js';
 import { observeReveals, parseRoute, updateDocumentMeta } from './lib/router.js';
+import { escapeHtml } from './lib/escape.js';
 import { renderFooter, renderHeader, showToast } from './components/shell.js';
 import { initCommandPalette } from './components/commandPalette.js';
 import { icons } from './components/icons.js';
@@ -132,7 +133,7 @@ function renderRoute(urlLike, { shouldScroll = true } = {}) {
         <div class="container">
           <div class="page-eyebrow">404</div>
           <h1 class="page-title">Page not found</h1>
-          <p class="page-lead">No route matched <code>${pathname.replaceAll('<', '&lt;')}</code>.</p>
+          <p class="page-lead">No route matched <code>${escapeHtml(pathname)}</code>.</p>
           <div style="margin-top:24px;">
             <a class="btn btn-primary" href="/" data-link>Return Home</a>
           </div>

@@ -104,68 +104,48 @@ export function renderContactPage(searchParams) {
 
   return `
     <section class="page-header">
-      <div class="container">
+      <div class="container measure">
         <div class="page-eyebrow">Contact</div>
         <h1 class="page-title">Start a Conversation</h1>
-        <p class="page-lead">
-          Choose the path that fits — full-time/internship engineering roles or scoped IT builds and deployment fixes.
-        </p>
+        <p class="page-lead">${escapeHtml(SITE.timezone)} · ${escapeHtml(SITE.responseWindow)}</p>
       </div>
     </section>
 
-    <section class="section" style="padding-top:0;border-top:none;">
-      <div class="container">
-        <div class="contact-layout">
-          <div class="card">
-            <div class="tab-switch" role="tablist" aria-label="Inquiry type">
-              <button type="button" role="tab" aria-selected="${activeTab === 'hiring'}" class="tab-btn ${activeTab === 'hiring' ? 'is-active' : ''}" data-contact-tab="hiring">
-                Hiring / Role Inquiry
-              </button>
-              <button type="button" role="tab" aria-selected="${activeTab === 'project'}" class="tab-btn ${activeTab === 'project' ? 'is-active' : ''}" data-contact-tab="project">
-                IT Project / Freelance
-              </button>
-            </div>
-
-            <form id="inquiry-form" novalidate>
-              <input type="hidden" name="intent" id="f-intent" value="${activeTab}" />
-              <div class="honeypot-field" aria-hidden="true">
-                <label for="f-website">Website</label>
-                <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-              </div>
-              <div id="inquiry-fields">
-                ${renderFields(activeTab, selectedTrack)}
-              </div>
-              <div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                <a class="inline-link" href="/resume" data-link>${icons.fileText}<span>Direct Resume View</span></a>
-                <button type="submit" class="btn btn-primary" id="inquiry-submit-btn">Send Inquiry ${icons.arrowRight}</button>
-              </div>
-              <div id="inquiry-status" style="margin-top:16px;" aria-live="polite"></div>
-            </form>
+    <section class="section-tight section-no-border" style="padding-top:0;">
+      <div class="container measure">
+        <div class="card">
+          <div class="tab-switch" role="tablist" aria-label="Inquiry type">
+            <button type="button" role="tab" aria-selected="${activeTab === 'hiring'}" class="tab-btn ${activeTab === 'hiring' ? 'is-active' : ''}" data-contact-tab="hiring">
+              Hiring / Role
+            </button>
+            <button type="button" role="tab" aria-selected="${activeTab === 'project'}" class="tab-btn ${activeTab === 'project' ? 'is-active' : ''}" data-contact-tab="project">
+              IT Project
+            </button>
           </div>
 
-          <aside style="display:flex;flex-direction:column;gap:14px;">
-            <div class="card">
-              <div class="meta-label">Timezone &amp; Availability</div>
-              <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:0.88rem;color:var(--text-primary);">
-                ${icons.clock}<span>${escapeHtml(SITE.timezone)}</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:0.88rem;color:var(--text-secondary);">
-                ${icons.mapPin}<span>${escapeHtml(SITE.location)}</span>
-              </div>
-              <p style="margin-top:12px;font-size:0.82rem;color:var(--text-muted);">Response window: ${escapeHtml(SITE.responseWindow)}</p>
+          <form id="inquiry-form" novalidate>
+            <input type="hidden" name="intent" id="f-intent" value="${activeTab}" />
+            <div class="honeypot-field" aria-hidden="true">
+              <label for="f-website">Website</label>
+              <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
             </div>
+            <div id="inquiry-fields">
+              ${renderFields(activeTab, selectedTrack)}
+            </div>
+            <div style="margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+              <a class="inline-link" href="/resume" data-link>${icons.fileText}<span>View Resume</span></a>
+              <button type="submit" class="btn btn-primary" id="inquiry-submit-btn">Send Inquiry ${icons.arrowRight}</button>
+            </div>
+            <div id="inquiry-status" style="margin-top:18px;" aria-live="polite"></div>
+          </form>
+        </div>
 
-            <div class="card">
-              <div class="meta-label">Direct Channels</div>
-              <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
-                <a class="inline-link" href="${escapeAttr(SITE.githubUrl)}" target="_blank" rel="noopener noreferrer">${icons.github}<span>github.com/${escapeHtml(SITE.githubHandle)}</span></a>
-                <a class="inline-link" href="${escapeAttr(SITE.linkedinUrl)}" target="_blank" rel="noopener noreferrer">${icons.linkedin}<span>linkedin.com/in/${escapeHtml(SITE.linkedinHandle)}</span></a>
-                ${SITE.contactEmail
-                  ? `<a class="inline-link" href="mailto:${escapeAttr(SITE.contactEmail)}">${icons.mail}<span>${escapeHtml(SITE.contactEmail)}</span></a>`
-                  : `<span style="font-size:0.82rem;color:var(--text-muted);">Direct email is not yet configured in environment settings. LinkedIn and this form are active.</span>`}
-              </div>
-            </div>
-          </aside>
+        <div class="closing-links" style="justify-content:flex-start;margin-top:28px;">
+          <a class="social-link" href="${escapeAttr(SITE.githubUrl)}" target="_blank" rel="noopener noreferrer">${icons.github}<span>GitHub</span></a>
+          <a class="social-link" href="${escapeAttr(SITE.linkedinUrl)}" target="_blank" rel="noopener noreferrer">${icons.linkedin}<span>LinkedIn</span></a>
+          ${SITE.contactEmail
+            ? `<a class="social-link" href="mailto:${escapeAttr(SITE.contactEmail)}">${icons.mail}<span>${escapeHtml(SITE.contactEmail)}</span></a>`
+            : ''}
         </div>
       </div>
     </section>
@@ -193,8 +173,8 @@ export function mountContactPage(container, searchParams) {
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
     });
-    const url = next === 'project' ? '/contact?tab=project' : '/contact?tab=hiring';
-    window.history.replaceState({}, '', url);
+    const suffix = next === 'project' && selectedTrack ? `&track=${encodeURIComponent(selectedTrack)}` : '';
+    window.history.replaceState({}, '', `/contact?tab=${next}${suffix}`);
   }
 
   tabBtns.forEach((btn) => {
