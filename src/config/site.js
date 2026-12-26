@@ -1,6 +1,6 @@
 const envEmail = import.meta.env?.VITE_CONTACT_EMAIL || '';
 const envResumeUrl = import.meta.env?.VITE_RESUME_URL || '';
-const envSiteUrl = import.meta.env?.VITE_SITE_URL || '';
+const envSiteUrl = import.meta.env?.VITE_SITE_URL || 'https://profile-ruddy-ten.vercel.app';
 
 export const SITE = {
   name: 'Gautam Saravanan',

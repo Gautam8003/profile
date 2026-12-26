@@ -55,31 +55,48 @@ export function renderCodeBlock(title, content, { isJson = false, copyId = '' } 
 }
 
 export function renderProjectCard(project) {
-  const repoLink = isSafeHttpUrl(project.repoUrl)
-    ? `<a class="ext-link" href="${escapeAttr(project.repoUrl)}" target="_blank" rel="noopener noreferrer">Repo ${icons.arrowUpRight}</a>`
-    : '';
-  const demoLink = isSafeHttpUrl(project.demoUrl)
-    ? `<a class="ext-link" href="${escapeAttr(project.demoUrl)}" target="_blank" rel="noopener noreferrer">Demo ${icons.arrowUpRight}</a>`
-    : '';
+  const liveUrl = project.liveUrl || project.demoUrl || '';
+  const caseUrl = project.caseStudyUrl || `/work/${project.slug}`;
+  const opensLiveFirst = project.cardPrimaryTarget === 'live' && isSafeHttpUrl(liveUrl);
+
+  const primaryHref = opensLiveFirst ? liveUrl : caseUrl;
+  const primaryAttrs = opensLiveFirst
+    ? `href="${escapeAttr(primaryHref)}" target="_blank" rel="noopener noreferrer" class="card-primary-link is-external"`
+    : `href="${escapeAttr(primaryHref)}" data-link class="card-primary-link is-internal"`;
+  const titleArrow = opensLiveFirst
+    ? `<span class="card-arrow card-arrow-ext" aria-hidden="true">${icons.arrowUpRight}</span>`
+    : `<span class="card-arrow card-arrow-int" aria-hidden="true">${icons.arrowRight}</span>`;
+
+  const footerPrimaryHint = opensLiveFirst
+    ? `<span class="inline-link card-affordance" aria-hidden="true">Open live app <span class="card-arrow card-arrow-ext">${icons.arrowUpRight}</span></span>`
+    : `<span class="inline-link card-affordance" aria-hidden="true">Case study <span class="card-arrow card-arrow-int">${icons.arrowRight}</span></span>`;
+
+  const secondaryLinks = [];
+  if (opensLiveFirst) {
+    secondaryLinks.push(`<a class="ext-link card-secondary-link" href="${escapeAttr(caseUrl)}" data-link>Case study ${icons.arrowRight}</a>`);
+  } else if (isSafeHttpUrl(liveUrl)) {
+    secondaryLinks.push(`<a class="ext-link card-secondary-link" href="${escapeAttr(liveUrl)}" target="_blank" rel="noopener noreferrer">Live App ${icons.arrowUpRight}</a>`);
+  }
+  if (isSafeHttpUrl(project.repoUrl)) {
+    secondaryLinks.push(`<a class="ext-link card-secondary-link" href="${escapeAttr(project.repoUrl)}" target="_blank" rel="noopener noreferrer">GitHub ${icons.arrowUpRight}</a>`);
+  }
 
   return `
-    <article class="card card-interactive project-card reveal">
+    <article class="card card-interactive project-card project-card-clickable reveal">
       <div>
         <div class="project-card-top">
           ${renderBadge(project.lifecycle, project.lifecycleTone)}
           <span class="project-role">${escapeHtml(project.role)}</span>
         </div>
         <h3 class="project-title">
-          <a href="/work/${escapeAttr(project.slug)}" data-link>${escapeHtml(project.title)}</a>
+          <a ${primaryAttrs}><span>${escapeHtml(project.title)}</span>${titleArrow}</a>
         </h3>
         <p class="project-takeaway">${escapeHtml(project.takeaway)}</p>
         ${renderTags(project.cardTags.slice(0, 4))}
       </div>
       <div class="project-card-footer">
-        <a class="inline-link" href="/work/${escapeAttr(project.slug)}" data-link>
-          Case study ${icons.arrowRight}
-        </a>
-        <div class="project-ext-links">${repoLink}${demoLink}</div>
+        ${footerPrimaryHint}
+        ${secondaryLinks.length ? `<div class="project-ext-links">${secondaryLinks.join('')}</div>` : ''}
       </div>
     </article>
   `;

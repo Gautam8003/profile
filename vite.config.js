@@ -113,13 +113,13 @@ function siteOriginPlugin(origin) {
   return {
     name: 'portfolio-site-origin',
     transformIndexHtml(html) {
-      if (!normalized) {
+      if (!normalized || normalized === 'https://profile-ruddy-ten.vercel.app') {
         return html;
       }
-      return html.replaceAll('https://example.com', normalized);
+      return html.replaceAll('https://profile-ruddy-ten.vercel.app', normalized);
     },
     generateBundle() {
-      if (!normalized) {
+      if (!normalized || normalized === 'https://profile-ruddy-ten.vercel.app') {
         return;
       }
       const routes = ['/', '/work', '/work/velzo', '/work/rentapp', '/work/warebot', '/work/ai-chef', '/work/skin-cancer-recognition', '/work/bank-management-system', '/work/saravana-digital-studio', '/work/kv-travels', '/agents', '/solutions', '/lab', '/about', '/resume', '/contact'];
@@ -137,9 +137,7 @@ function siteOriginPlugin(origin) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const inferredOrigin = env.VITE_SITE_URL
-    || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
-    || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '');
+  const inferredOrigin = env.VITE_SITE_URL || 'https://profile-ruddy-ten.vercel.app';
 
   return {
     appType: 'spa',

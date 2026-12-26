@@ -5,8 +5,8 @@ export const PROJECTS = [
     slug: 'velzo',
     title: 'VELZO',
     subtitle: 'Multi-Role Tailoring, Fashion & Fabric Marketplace',
-    lifecycle: 'Active Build',
-    lifecycleTone: 'active',
+    lifecycle: 'Live · Active Build',
+    lifecycleTone: 'live',
     category: 'Full-Stack',
     featured: true,
     role: 'Full-Stack Architecture & API',
@@ -14,8 +14,11 @@ export const PROJECTS = [
     stack: ['Next.js', 'TypeScript', 'Express', 'Prisma ORM', 'Supabase PostgreSQL'],
     takeaway: 'Separated frontend/backend commerce architecture serving Customers, Tailors, and Sellers over versioned /api/v1 routes and Supabase migrations.',
     repoUrl: '',
-    demoUrl: '',
-    statusNote: 'In active development — public preview deployment will be linked once staging QA finishes.',
+    liveUrl: 'https://velzo-iota.vercel.app/',
+    demoUrl: 'https://velzo-iota.vercel.app/',
+    caseStudyUrl: '/work/velzo',
+    cardPrimaryTarget: 'live',
+    statusNote: 'Live deployment available on Vercel at https://velzo-iota.vercel.app/ while active marketplace feature work continues.',
     problem: 'Local tailoring studios, independent fabric sellers, and customers typically coordinate measurements, cloth selection, and custom stitching across fragmented chats with no shared order state.',
     businessContext: 'Built to unify three distinct marketplace roles (Customer, Tailor, and Fabric Seller) in one platform while keeping deployment boundaries clear so the web client and Express API can scale or recover independently.',
     architecture: {
@@ -92,8 +95,11 @@ model TailoringOrder {
     stack: ['Next.js', 'React', 'Node.js', 'Google OAuth', 'Razorpay', 'Prisma'],
     takeaway: 'Multi-mode marketplace with a 5-step listing wizard, barter exchange flow, decoupled Razorpay initialization, and automated sitemap/JSON-LD SEO.',
     repoUrl: '',
+    liveUrl: 'https://rent-app-lovat.vercel.app',
     demoUrl: 'https://rent-app-lovat.vercel.app',
-    statusNote: 'Frontend is live on Vercel. If the separate backend host is on a free tier, the initial API call may experience a brief cold-start delay.',
+    caseStudyUrl: '/work/rentapp',
+    cardPrimaryTarget: 'caseStudy',
+    statusNote: 'Case study hosted at https://profile-ruddy-ten.vercel.app/work/rentapp. If the separate backend host is on a free tier, initial API calls may experience a brief cold-start delay.',
     problem: 'General classifieds rarely support short-term peer rentals, refundable deposits, and direct item-for-item barter swaps in one structured user journey.',
     businessContext: 'Designed for Indian peer-to-peer commerce where users want flexibility to rent, buy, sell, or barter items with clear cost previews, fast mobile onboarding, and search-engine discoverability.',
     architecture: {
@@ -485,16 +491,22 @@ CREATE TABLE transactions (
 export const ADDITIONAL_BUILDS = [
   {
     title: 'Clicks',
+    lifecycle: 'Live',
+    lifecycleTone: 'live',
     category: 'Web / Photography',
     stack: ['React', 'Firebase'],
     summary: 'React and Firebase web photography application built for browsing and sharing visual collections.',
+    liveUrl: 'https://clicks-new-kappa.vercel.app/',
     repoUrl: 'https://github.com/Gautam8003/clicks'
   },
   {
     title: 'Cashflow',
+    lifecycle: '',
+    lifecycleTone: 'completed',
     category: 'Utility Web App',
     stack: ['HTML', 'CSS', 'JavaScript'],
     summary: '10-member rotational financial pooling web app tracking contributions, turns, and group payouts cleanly.',
+    liveUrl: '',
     repoUrl: ''
   }
 ];

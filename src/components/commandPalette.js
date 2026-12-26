@@ -1,6 +1,6 @@
 import { SITE } from '../config/site.js';
-import { PROJECTS } from '../data/projects.js';
-import { escapeAttr, escapeHtml } from '../lib/escape.js';
+import { ADDITIONAL_BUILDS, PROJECTS } from '../data/projects.js';
+import { escapeAttr, escapeHtml, isSafeHttpUrl } from '../lib/escape.js';
 import { icons } from './icons.js';
 
 function buildItems() {
@@ -19,8 +19,32 @@ function buildItems() {
     id: `case-${p.slug}`,
     title: p.title,
     sub: p.lifecycle,
-    href: `/work/${p.slug}`
+    href: p.caseStudyUrl || `/work/${p.slug}`
   }));
+
+  const liveItems = [
+    ...PROJECTS.filter((p) => isSafeHttpUrl(p.liveUrl || p.demoUrl)).map((p) => ({
+      group: 'Live Deployments',
+      id: `live-${p.slug}`,
+      title: `${p.title} (Live)`,
+      sub: new URL(p.liveUrl || p.demoUrl).host,
+      external: p.liveUrl || p.demoUrl
+    })),
+    ...ADDITIONAL_BUILDS.filter((b) => isSafeHttpUrl(b.liveUrl)).map((b) => ({
+      group: 'Live Deployments',
+      id: `live-add-${b.title.toLowerCase()}`,
+      title: `${b.title} (Live)`,
+      sub: new URL(b.liveUrl).host,
+      external: b.liveUrl
+    })),
+    ...ADDITIONAL_BUILDS.filter((b) => isSafeHttpUrl(b.repoUrl)).map((b) => ({
+      group: 'Live Deployments',
+      id: `repo-add-${b.title.toLowerCase()}`,
+      title: `${b.title} (GitHub)`,
+      sub: 'github.com',
+      external: b.repoUrl
+    }))
+  ];
 
   const agentItems = [
     { group: 'Agent Demos', id: 'agent-trace', title: 'Execution Trace Viewer', sub: '/agents#trace', href: '/agents' },
@@ -40,7 +64,7 @@ function buildItems() {
     actionItems.splice(2, 0, { group: 'Actions', id: 'act-resume-pdf', title: 'Download Resume PDF', sub: 'PDF', external: SITE.resumePdfUrl });
   }
 
-  return [...navItems, ...caseItems, ...agentItems, ...actionItems];
+  return [...navItems, ...liveItems, ...caseItems, ...agentItems, ...actionItems];
 }
 
 export function initCommandPalette({ navigate, onToggleTheme, onCopyEmail }) {

@@ -25,9 +25,10 @@ export function renderCaseStudyPage(slug) {
   const prevProject = idx > 0 ? PROJECTS[idx - 1] : null;
   const nextProject = idx < PROJECTS.length - 1 ? PROJECTS[idx + 1] : null;
 
+  const liveUrl = project.liveUrl || project.demoUrl || '';
   const extButtons = [
-    isSafeHttpUrl(project.demoUrl)
-      ? `<a class="btn btn-primary btn-sm" href="${escapeAttr(project.demoUrl)}" target="_blank" rel="noopener noreferrer">Open Live Demo ${icons.arrowUpRight}</a>`
+    isSafeHttpUrl(liveUrl)
+      ? `<a class="btn btn-primary btn-sm" href="${escapeAttr(liveUrl)}" target="_blank" rel="noopener noreferrer">Open Live App ${icons.arrowUpRight}</a>`
       : '',
     isSafeHttpUrl(project.repoUrl)
       ? `<a class="btn btn-secondary btn-sm" href="${escapeAttr(project.repoUrl)}" target="_blank" rel="noopener noreferrer">View Repository ${icons.arrowUpRight}</a>`

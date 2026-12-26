@@ -73,18 +73,31 @@ export function renderWorkPage(searchParams) {
             </div>
           </div>
           <div class="shelf-row">
-            ${ADDITIONAL_BUILDS.map((item) => `
-              <div class="shelf-item">
-                <div>
-                  <div style="font-weight:600;font-size:0.95rem;color:var(--text-primary);">${escapeHtml(item.title)}</div>
-                  <div class="mono" style="font-size:0.7rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(item.category)} · ${escapeHtml(item.stack.join(', '))}</div>
-                  <p style="font-size:0.84rem;color:var(--text-secondary);margin-top:6px;line-height:1.5;">${escapeHtml(item.summary)}</p>
-                </div>
-                ${isSafeHttpUrl(item.repoUrl)
-                  ? `<a class="ext-link" href="${escapeAttr(item.repoUrl)}" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;">Repo ${icons.arrowUpRight}</a>`
-                  : ''}
-              </div>
-            `).join('')}
+            ${ADDITIONAL_BUILDS.map((item) => {
+              const hasLive = isSafeHttpUrl(item.liveUrl);
+              const hasRepo = isSafeHttpUrl(item.repoUrl);
+              const primaryUrl = hasLive ? item.liveUrl : (hasRepo ? item.repoUrl : '');
+              const titleHtml = primaryUrl
+                ? `<a class="card-primary-link is-external" href="${escapeAttr(primaryUrl)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(item.title)}</span><span class="card-arrow card-arrow-ext" aria-hidden="true">${icons.arrowUpRight}</span></a>`
+                : escapeHtml(item.title);
+              const secondaryHtml = hasLive && hasRepo
+                ? `<a class="ext-link card-secondary-link" href="${escapeAttr(item.repoUrl)}" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;">GitHub ${icons.arrowUpRight}</a>`
+                : '';
+
+              return `
+                <article class="shelf-item ${primaryUrl ? 'is-clickable' : ''}">
+                  <div style="min-width:0;flex:1;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <h3 class="shelf-item-title">${titleHtml}</h3>
+                      ${item.lifecycle ? renderBadge(item.lifecycle, item.lifecycleTone) : ''}
+                    </div>
+                    <div class="mono" style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">${escapeHtml(item.category)} · ${escapeHtml(item.stack.join(', '))}</div>
+                    <p style="font-size:0.84rem;color:var(--text-secondary);margin-top:6px;line-height:1.5;">${escapeHtml(item.summary)}</p>
+                    ${hasLive ? `<div class="shelf-item-footer"><span class="inline-link card-affordance" aria-hidden="true">Open live app <span class="card-arrow card-arrow-ext">${icons.arrowUpRight}</span></span>${secondaryHtml}</div>` : ''}
+                  </div>
+                </article>
+              `;
+            }).join('')}
           </div>
         </div>
       </div>
