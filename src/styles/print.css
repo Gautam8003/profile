@@ -1,0 +1,75 @@
+@media print {
+  @page {
+    margin: 12mm;
+    size: A4;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    font-size: 10.5pt;
+  }
+
+  .site-header,
+  .site-footer,
+  .resume-toolbar,
+  .cmd-backdrop,
+  .toast,
+  .skip-link,
+  .mobile-drawer {
+    display: none !important;
+  }
+
+  .main-content {
+    min-height: auto;
+  }
+
+  .container {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .page-header {
+    display: none !important;
+  }
+
+  .resume-sheet {
+    border: none !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  .resume-name,
+  .resume-entry-title {
+    color: #09090b !important;
+  }
+
+  .resume-role {
+    color: #3730a3 !important;
+  }
+
+  .resume-contact-row,
+  .resume-entry-meta,
+  .resume-entry p,
+  .resume-section h2 {
+    color: #3f3f46 !important;
+  }
+
+  .resume-header,
+  .resume-section h2 {
+    border-color: #d4d4d8 !important;
+  }
+
+  .resume-entry,
+  .resume-section {
+    break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+}

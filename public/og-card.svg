@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#09090b"/>
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="#111114" stroke="#27272a" stroke-width="2"/>
+  <g opacity="0.18" stroke="#3f3f46" stroke-width="1">
+    <line x1="48" y1="180" x2="1152" y2="180"/>
+    <line x1="48" y1="450" x2="1152" y2="450"/>
+    <line x1="900" y1="48" x2="900" y2="582"/>
+  </g>
+  <rect x="108" y="112" width="380" height="40" rx="20" fill="#18181b" stroke="#27272a"/>
+  <circle cx="134" cy="132" r="5" fill="#34d399"/>
+  <text x="150" y="137" fill="#d4d4d8" font-family="ui-monospace, Menlo, monospace" font-size="14">Available for Roles &amp; IT Projects</text>
+  <text x="108" y="274" fill="#f4f4f5" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="68" font-weight="700" letter-spacing="-2">Gautam Saravanan</text>
+  <text x="108" y="336" fill="#818cf8" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="30" font-weight="500">Software Engineer · Full-Stack, AI/ML &amp; Agentic AI</text>
+  <text x="108" y="394" fill="#a1a1aa" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="22">Building production web platforms, intelligent workflows, and tailored IT solutions.</text>
+  <text x="108" y="516" fill="#a1a1aa" font-family="ui-monospace, Menlo, monospace" font-size="16">github.com/Gautam8003  ·  linkedin.com/in/gautam1120  ·  IST (UTC+5:30)</text>
+  <rect x="960" y="236" width="128" height="128" rx="24" fill="#18181b" stroke="#27272a" stroke-width="2"/>
+  <text x="1024" y="316" text-anchor="middle" fill="#f4f4f5" font-family="ui-monospace, Menlo, monospace" font-size="48" font-weight="700">GS</text>
+  <circle cx="1062" cy="262" r="7" fill="#818cf8"/>
+</svg>
